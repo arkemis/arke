@@ -61,6 +61,8 @@ defmodule Arke.Core.FileTest do
       ArkeManager.get(:arke_file, @project),
       [
         metadata: %{project: @project},
+        # before_load reads only a %Plug.Upload{}; Plug is not a dependency.
+        __struct__: Plug.Upload,
         path: source,
         content_type: "text/plain",
         filename: "doc.txt"
