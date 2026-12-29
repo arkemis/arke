@@ -53,9 +53,12 @@
   → `GOOGLE_APPLICATION_CREDENTIALS_JSON` (inline JSON) → gcloud ADC
   (`application_default_credentials.json` in `$CLOUDSDK_CONFIG`, defaulting to
   `~/.config/gcloud`) → GCE metadata.
-- Signed URLs (V2) are signed with the service account private key, so they need
-  service-account JSON credentials: metadata server and gcloud user credentials
-  have no key to sign with and return `{:error, "error on signed url"}`. The
-  signer identity is the key's `client_email`.
+- Signed URLs (V4) last `config :arke, signed_url_ttl:` seconds (an hour by
+  default, seven days at most), overridable per call with `:expires_in`. With
+  service-account JSON credentials they are signed locally with the key.
+- Under GKE Workload Identity no key is needed: URLs are signed through the IAM
+  Credentials API, so the bound Google service account needs
+  `iam.serviceAccounts.signBlob` on itself. gcloud user credentials also need
+  `config :arke, storage_signer_account:` to name the account to sign as.
 - libcluster is started with `Application.get_env(:libcluster, :topologies, [])`
   — leave it unconfigured on single-node deployments.
