@@ -130,9 +130,12 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
       - name: Commit
         run: |
-          git checkout main
+          # A maintenance tag (vX.Y.Z off main) keeps its changelog on its own vX.Y branch.
+          branch=main
+          git merge-base --is-ancestor HEAD origin/main || branch="${GITHUB_REF_NAME%.*}"
+          git checkout "$branch"
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add CHANGELOG.md
           git diff --staged --quiet || git commit -m "Update changelog"
-          git push origin main
+          git push origin "$branch"
